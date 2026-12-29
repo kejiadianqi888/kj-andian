@@ -10,6 +10,7 @@
 - `scripts/en_pages.py` 英文站页面
 - `scripts/tpl.py` 版式 CSS/JS/页头页脚/漂浮客服
 - `scripts/daily_publish.py` 每日 10 篇不重复技术文章 → `data/news_auto.json`
+- `scripts/batch_keywords.py` 按「岸电变频电源」相关关键词批量生成文章（47 篇一批）
 - `scripts/push_indexnow.py`、`scripts/seo_audit.py`、`scripts/make_brochure.py`
 - `img/` 已处理 WebP 素材（源图在 `img/src/`，不入库）
 
@@ -18,6 +19,7 @@
 python3 scripts/build.py        # 生成 dist/
 python3 scripts/seo_audit.py    # 质量巡检
 python3 scripts/daily_publish.py 10
+python3 scripts/batch_keywords.py  # 按岸电变频电源关键词批量补充
 python3 scripts/make_brochure.py  # 需 reportlab
 ```
 
