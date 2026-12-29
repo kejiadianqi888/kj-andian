@@ -346,7 +346,7 @@ CLUSTERS = [
  {"slug": "zc", "name": "政策标准", "en": "Policy & Standards", "kw": "岸电政策标准", "desc": "国内外岸电标准、环保政策与补贴方向。"},
  {"slug": "xt", "name": "选型指南", "en": "Selection Guide", "kw": "岸电选型指南", "desc": "容量计算、电压等级与设备配置的实操方法。"},
  {"slug": "wx", "name": "运维检修", "en": "O&M", "kw": "岸电运维检修", "desc": "巡检要点、故障处理与备件管理。"},
- {"slug": "hy海外", "name": "海外市场", "en": "Overseas", "kw": "岸电海外市场", "desc": "出口项目认证、海外岸电法规与市场机会。"},
+ {"slug": "ov", "name": "海外市场", "en": "Overseas", "kw": "岸电海外市场", "desc": "出口项目认证、海外岸电法规与市场机会。"},
  {"slug": "hq", "name": "企业问答", "en": "Company FAQ", "kw": "科嘉电气问答", "desc": "关于供货、交付、质保与服务的常见问题。"},
 ]
 
