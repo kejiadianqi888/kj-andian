@@ -796,8 +796,9 @@ def resource_page(r, lang):
 def news_data():
     items = []
     seen = set()
-    for fn in ("news_auto.json", "news_human.json"):
-        f = ROOT / "data" / fn
+    files = [ROOT / "data" / "news_auto.json", ROOT / "data" / "news_human.json"]
+    files += sorted((ROOT / "data" / "bulk").glob("news_bulk_*.json"))
+    for f in files:
         if not f.exists():
             continue
         for a in json.loads(f.read_text(encoding="utf-8")):
