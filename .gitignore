@@ -1,0 +1,6 @@
+dist/
+img/src/
+__pycache__/
+*.pyc
+.DS_Store
+data/audit_last.json
