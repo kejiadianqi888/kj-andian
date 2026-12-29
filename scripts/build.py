@@ -960,6 +960,58 @@ def downloads_page(lang):
         write("/en/downloads/", page("en", "/downloads/", "Downloads | Shore Power Catalog PDF", "Download the Kejia shore power catalog and technical resources.", body, "shore power catalog", [crumb_ld([("Home", "/en/"), ("Downloads", "/en/downloads/")])], banner="ws-3"))
         add_url(SITE + "/en/downloads/", "0.5", "monthly")
 
+def links_page(lang):
+    """合作伙伴与友情链接页：承接 SubmitPR、DodoDirectory 等互链收录，并提供友链交换说明。"""
+    is_en = lang == "en"
+    if not is_en:
+        body = banner("合作伙伴与友情链接", "技术资源、行业目录与互惠链接说明", [("首页", "/"), ("合作伙伴", "")], "hero-2")
+        body += """<section class="sec"><div class="wrap"><div class="prose" style="max-width:980px">
+<p class="lead">船用岸电变频电源涉及港口电气、船舶配电、电力电子变换与码头运维等多个环节。我们把日常查阅和使用的行业资源、新闻稿发布平台与网址目录整理在本页，方便设计院、船厂、码头运维和采购人员查找；其中部分为互惠合作链接，对方会在其网站展示科嘉电气岸电站点的介绍或徽章链接。</p>
+<h2>友情链接与行业资源</h2>
+<div class="grid g2" style="margin:16px 0 24px">
+  <div class="card"><div class="bd" style="border-top:0"><div class="k">Press Release</div><h3><a href="https://submitpr.org/" target="_blank" rel="noopener">SubmitPR — 免费新闻稿发布</a></h3><p>面向企业技术与产品动态的英文新闻稿发布平台，适合发布岸电新品、项目交付与技术资料更新。</p><p><a href="https://submitpr.org/press-release/kejia-shore-power-vfd-technical-library" target="_blank" rel="noopener">查看科嘉岸电技术资料新闻稿 →</a></p></div></div>
+  <div class="card"><div class="bd" style="border-top:0"><div class="k">Web Directory</div><h3><a href="https://dododirectory.com/" target="_blank" rel="noopener">DodoDirectory — 网站目录</a></h3><p>按行业与主题收录企业网站和软件产品的网址目录，便于海外用户与采购人员发现相关制造商。</p></div></div>
+</div>
+<h2>关于链接交换</h2>
+<p>如果贵站从事电力电子、船舶电气、港口码头、工业电源、机电设备或相关工程设计，内容是原创且可持续访问，欢迎与本网站交换友情链接。我们更看重行业相关性和长期维护，而不单纯追求数量。</p>
+<ul class="ul">
+<li>请先在贵站首页、页脚或专门友链页放置指向 <a href="https://andian.kjpwr.com/">https://andian.kjpwr.com/</a> 的链接，建议锚文本使用“船用岸电变频电源”或“岸电电源”。</li>
+<li>把贵站名称、网址、链接所在页面以及简要介绍发送到 <a href="mailto:15820090586@163.com">15820090586@163.com</a>，我们会在 3 个工作日内审核并回复。</li>
+<li>链接须为可直接访问的普通超链接，页面能够正常打开、无明显违法或侵权内容；谢绝博彩、成人、恶意跳转及批量垃圾目录。</li>
+<li>如后续发现链接失效、站点改版或内容方向变化，双方可随时通过邮件沟通调整。</li>
+</ul>
+<h2>已经收录的科嘉岸电内容</h2>
+<p>除本专题站外，山东科嘉电气还在主站 <a href="https://www.kjpwr.com/">www.kjpwr.com</a> 发布中英文岸电产品与项目资料，欢迎设计院、船厂和港口用户交叉参考。站内技术文章可在<a href="/news/">新闻资讯</a>与<a href="/resources/">技术资料</a>栏目中按主题查找。</p>
+<p class="note">本页互惠链接仅作行业信息索引，不代表对其全部内容的背书；链接位置与排序可能根据相关性定期调整。</p>
+</div></div></section>""" + cta_band("zh")
+        ld = [{"@context": "https://schema.org", "@type": "WebPage", "name": "合作伙伴与友情链接", "url": SITE + "/links/", "inLanguage": "zh-CN", "description": "科嘉电气岸电专题站合作伙伴、行业资源与友情链接交换说明。"},
+              crumb_ld([("首页", "/"), ("合作伙伴与友情链接", "/links/")])]
+        write("/links/", page("zh", "/links/", "合作伙伴与友情链接-岸电技术资源与链接交换", "科嘉电气岸电专题站合作伙伴与友情链接页，收录行业目录、新闻稿发布平台等资源，并说明岸电、电力电子与港口电气相关网站的友情链接交换方式。", body, "岸电友情链接,岸电合作伙伴,船用岸电资源", ld, banner="hero-2"))
+        add_url(SITE + "/links/", "0.3", "monthly")
+    else:
+        body = banner("Partners & Links", "Industry resources, directories and reciprocal link policy", [("Home", "/en/"), ("Partners", "")], "hero-2")
+        body += """<section class="sec"><div class="wrap"><div class="prose" style="max-width:980px">
+<p class="lead">Marine shore power projects bring together port electrical engineers, shipyards, vessel operators and power electronics suppliers. This page lists resources and directories we refer to, including reciprocal partners that mention or link to our shore power specialist site from their own websites.</p>
+<h2>Partner and industry links</h2>
+<div class="grid g2" style="margin:16px 0 24px">
+  <div class="card"><div class="bd" style="border-top:0"><div class="k">Press Release</div><h3><a href="https://submitpr.org/" target="_blank" rel="noopener">SubmitPR — Free Press Release Distribution</a></h3><p>A press release platform for company and product announcements, useful for publishing shore power technical updates and new product releases.</p><p><a href="https://submitpr.org/press-release/kejia-shore-power-vfd-technical-library" target="_blank" rel="noopener">Read our shore power technical library release →</a></p></div></div>
+  <div class="card"><div class="bd" style="border-top:0"><div class="k">Web Directory</div><h3><a href="https://dododirectory.com/" target="_blank" rel="noopener">DodoDirectory — Website Directory</a></h3><p>A curated website directory for businesses, agencies and software products, helping buyers discover relevant manufacturers and services.</p></div></div>
+</div>
+<h2>Reciprocal link policy</h2>
+<p>We welcome link exchanges with original, maintained websites in power electronics, marine electrical equipment, port infrastructure, industrial power supplies or related engineering fields. Relevance and long-term availability matter more to us than volume.</p>
+<ul class="ul">
+<li>Place a link to <a href="https://andian.kjpwr.com/en/">https://andian.kjpwr.com/en/</a> on your homepage, footer or dedicated partner page, preferably using the anchor “shore power converter” or “shore-to-ship power”.</li>
+<li>Email your site name, URL, the page containing our link and a short description to <a href="mailto:15820090586@163.com">15820090586@163.com</a>. We review requests within three working days.</li>
+<li>Links should be ordinary clickable hyperlinks on accessible pages with no unlawful, infringing, gambling, adult or malicious redirect content.</li>
+<li>Either side may request an adjustment if a link becomes unavailable or a site changes direction.</li>
+</ul>
+<p class="note">Reciprocal links are provided as an industry index and do not imply endorsement of every claim on a linked site. Placement may be adjusted periodically for relevance.</p>
+</div></div></section>""" + cta_band("en")
+        ld = [{"@context": "https://schema.org", "@type": "WebPage", "name": "Partners & Links", "url": SITE + "/en/links/", "inLanguage": "en", "description": "Partner resources and reciprocal link policy for Kejia shore power."},
+              crumb_ld([("Home", "/en/"), ("Partners & Links", "/en/links/")])]
+        write("/en/links/", page("en", "/links/", "Partners & Links | Shore Power Industry Resources", "Partner resources, website directories and reciprocal link policy for Kejia Electric shore power systems.", body, "shore power partners, reciprocal links", ld, banner="hero-2"))
+        add_url(SITE + "/en/links/", "0.3", "monthly")
+
 def sitemap_pages():
     """HTML 网站地图（自动分页，每页 60 条）"""
     items = [(u, os.path.basename(u.rstrip("/")) or "home") for u in sorted(ZH_URLS | EN_URLS)]
@@ -1104,6 +1156,7 @@ def build():
         article_page(a)
     about_page(); en_pages.about(globals()); contact_page("zh"); contact_page("en")
     downloads_page("zh"); downloads_page("en")
+    links_page("zh"); links_page("en")
     page_404()
 
     # 英文首页（单独构建）

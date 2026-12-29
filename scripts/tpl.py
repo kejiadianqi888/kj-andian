@@ -192,6 +192,9 @@ footer.ft{background:#0a1f3a;color:#9fb2c9;font-size:13.5px}
 .ft a{color:#9fb2c9}.ft a:hover{color:#fff}
 .ft .qr{width:104px;background:#fff;padding:4px;border-radius:4px}
 .ft .idx{display:flex;flex-wrap:wrap;gap:6px 16px;padding:16px 0;border-top:1px solid #1c3757;color:#7f93ab}
+.ft .partners{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:14px 0;border-top:1px solid #1c3757;color:#7f93ab;font-size:12.5px}
+.ft .partners b{color:#b7c7da}
+.ft .partners img{display:inline-block;height:42px;width:auto;vertical-align:middle;border-radius:3px}
 .ft .idx b{color:#b7c7da}
 .ft .bot{border-top:1px solid #1c3757;padding:14px 0 22px;color:#7f93ab;font-size:12.5px}
 /* 漂浮客服 */
@@ -344,6 +347,7 @@ def footer(lang, C):
 <div><h4>快速链接</h4><div><a href="/solutions/">解决方案</a></div><div><a href="/applications/">应用场景</a></div><div><a href="/cases/">工程案例</a></div><div><a href="/resources/">技术资料</a></div><div><a href="/downloads/">样册下载</a></div><div><a href="/news/">新闻资讯</a></div><div><a href="/about/">关于我们</a></div><div><a href="/contact/">联系我们</a></div></div>
 <div><h4>微信咨询</h4><img class="qr" src="/img/qr-wechat.png" alt="科嘉电气微信二维码" width="104" height="104"><p>扫码加微信，获取选型建议与报价</p><p><a href="/assets/brochure.pdf">岸电产品样册下载（PDF）</a></p></div>'''
         idx = '<a href="/sitemap/">网站地图</a><a href="/sitemap.xml">sitemap.xml</a><a href="/llms.txt">llms.txt</a><a href="/ai.txt">ai.txt</a><a href="/geo.json">geo.json</a><a href="/robots.txt">robots.txt</a><a href="/indexnow.txt">IndexNow</a>'
+        partners = f'<b>友情链接：</b><a href="https://submitpr.org/" target="_blank" rel="noopener">SubmitPR 免费新闻稿发布</a><a href="https://dododirectory.com/" target="_blank" rel="noopener">DodoDirectory 网址目录</a><a href="/links/">全部合作伙伴</a><a href="https://dododirectory.com" target="_blank" rel="noopener"><img src="https://dododirectory.com/badge-light.png" alt="Featured on DodoDirectory" width="200" height="54" /></a>'
         bot = f'© 2026 {C["name"]}　版权所有　地址：{C["addr"]}　电话：{C["phone"]}　邮箱：{C["email"]}'
     else:
         cols = f'''<div><h4>{C["name_en"]}</h4><p>{C["addr_en"]}</p><p>Tel: {C["phone_en"]}　WhatsApp: {C["whatsapp"]}</p><p>Email: {C["email"]}</p></div>
@@ -351,5 +355,6 @@ def footer(lang, C):
 <div><h4>Quick Links</h4><div><a href="/en/solutions/">Solutions</a></div><div><a href="/en/applications/">Applications</a></div><div><a href="/en/service/">Service</a></div><div><a href="/en/news/">News</a></div><div><a href="/en/about/">About</a></div><div><a href="/en/contact/">Contact</a></div></div>
 <div><h4>Contact</h4><img class="qr" src="/img/qr-wechat.png" alt="WeChat QR" width="104" height="104"><p>Scan WeChat for selection advice</p><p><a href="/assets/brochure.pdf">Shore Power Catalog (PDF)</a></p></div>'''
         idx = '<a href="/sitemap/">Sitemap</a><a href="/sitemap.xml">sitemap.xml</a><a href="/llms.txt">llms.txt</a><a href="/ai.txt">ai.txt</a><a href="/geo.json">geo.json</a>'
+        partners = f'<b>Partner links:</b><a href="https://submitpr.org/" target="_blank" rel="noopener">SubmitPR — Free Press Release Distribution</a><a href="https://dododirectory.com/" target="_blank" rel="noopener">DodoDirectory — Website Directory</a><a href="/en/links/">All partners</a><a href="https://dododirectory.com" target="_blank" rel="noopener"><img src="https://dododirectory.com/badge-light.png" alt="Featured on DodoDirectory" width="200" height="54" /></a>'
         bot = f'© 2026 {C["name_en"]}　Tel: {C["phone_en"]}　Email: {C["email"]}'
-    return f'''<footer class="ft"><div class="wrap"><div class="cols">{cols}</div><div class="idx"><b>{'数据索引：' if lang == 'zh' else 'Data index: '}</b>{idx}</div><div class="bot">{bot}</div></div></footer>''' + float_kf(lang, C)
+    return f'''<footer class="ft"><div class="wrap"><div class="cols">{cols}</div><div class="partners">{partners}</div><div class="idx"><b>{'数据索引：' if lang == 'zh' else 'Data index: '}</b>{idx}</div><div class="bot">{bot}</div></div></footer>''' + float_kf(lang, C)
