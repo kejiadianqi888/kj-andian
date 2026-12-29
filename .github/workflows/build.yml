@@ -9,6 +9,7 @@ on:
       - "data/**"
       - "assets/**"
       - "img/**"
+      - "BingSiteAuth.xml"
       - ".github/workflows/build.yml"
   workflow_dispatch:
 
@@ -31,6 +32,8 @@ jobs:
           python-version: "3.12"
       - name: Build static site
         run: python3 scripts/build.py
+      - name: Include Bing verification file
+        run: cp BingSiteAuth.xml dist/BingSiteAuth.xml
       - name: SEO audit (non-blocking)
         run: python3 scripts/seo_audit.py || true
       - name: Setup Pages
