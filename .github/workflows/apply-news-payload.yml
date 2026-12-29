@@ -18,14 +18,14 @@ jobs:
           fetch-depth: 0
       - name: Download and apply payload
         run: |
-          curl -fsSL "https://aka.doubaocdn.com/s/MxrvjQh7RQ" -o /tmp/payload.tgz
+          curl -fsSL "https://aka.doubaocdn.com/s/hLOlicCulG" -o /tmp/payload.tgz
           tar xzf /tmp/payload.tgz -C .
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add scripts/build.py scripts/en_pages.py data/news_human.json
+          git add content/scenes.py scripts/build.py scripts/human_articles.py data/news_human.json
           git diff --cached --stat
           if ! git diff --cached --quiet; then
-            git commit -m "feat(news): add 20 human-written shore power VFD articles and SEO/GEO upgrades"
+            git commit -m "fix(news): use ascii overseas cluster slug and normalize legacy cluster"
             git push origin HEAD:main
           fi
       - name: Trigger build and deploy
