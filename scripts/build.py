@@ -92,6 +92,11 @@ def page(lang, path, title, desc, body, kw="", jsonld=None, canonical=None, bann
               "address": {"@type": "PostalAddress", "streetAddress": C["addr"], "addressLocality": "济南市", "addressRegion": "山东省", "addressCountry": "CN"}}
     if lang == "en":
         head_title = title
+        if len(head_title) > 68:
+            head_title = head_title.split("|")[0].strip()
+        if len(desc) > 158:
+            cut = desc[:155].rsplit(" ", 1)[0].rstrip(".,;:")
+            desc = cut + "."
         html_lang = "en"
     else:
         head_title = title
@@ -631,7 +636,7 @@ def cases_hub(lang):
     if not is_en:
         cards = "".join(f'<a class="card" href="/cases/{c["slug"]}/"><div class="ph"><img src="/img/{c["img"]}.webp" alt="{esc(c["name"])}" loading="lazy"></div><div class="bd"><div class="k">{esc(c["cap"])}</div><h3>{esc(c["name"])}</h3><p>{esc(c["bg"])}</p><div class="go">查看案例 →</div></div></a>' for c in CASES)
         body = banner("工程案例", "按场景与容量整理的岸电项目配置思路（脱敏模板，真实数据以项目授权为准）", [("首页", "/"), ("工程案例", "")], "case-10")
-        body += f'<section class="sec"><div class="wrap"><div class="grid g3">{cards}</div></div></section>' + enrich.zh_hub("cases") + cta_band("zh")
+        body += f'<section class="sec"><div class="wrap"><div class="grid g3">{cards}</div></div></section><section class="sec" style="padding-top:0"><div class="wrap"><div class="prose" style="max-width:980px"><h2>怎样参考这些案例</h2><p>案例按场景与容量区间整理，重点在于说明容量如何从负荷清单推导出来、系统为什么这样配置、现场实施时哪些环节容易卡住。真实项目还要看泊位数量、船型变化、供电变压器余量与运营方式，不能把某一案例的容量直接照搬到另一处码头。用于预算时，建议把设备、土建、电缆与安装分别列出估算；用于技术评审时，则先核对电压频率、船岸接口、保护与联锁是否完整。案例为脱敏模板，不代表具体项目的实测数据，具体方案请以设计文件与技术协议为准。</p></div></div></section>' + enrich.zh_hub("cases") + cta_band("zh")
         write("/cases/", page("zh", "/cases/", "岸电工程案例_邮轮母港_集装箱码头_修船厂岸电项目-科嘉电气", "岸电工程案例：邮轮母港高压岸电、集装箱码头岸电改造、修船厂移动式岸电、造船厂系泊试验电源等，按场景与功率区间分类。", body, "岸电工程案例,岸电项目,岸电改造案例", [crumb_ld([("首页", "/"), ("工程案例", "/cases/")])], banner="case-10"))
         add_url(SITE + "/cases/", "0.7", "monthly")
     else:
@@ -727,6 +732,14 @@ def resource_article(r):
         out = [f'<p class="lead">{esc(r["summary"])}</p>']
         for h, ps in secs:
             out.append(f"<h2>{esc(h)}</h2>" + "".join(f"<p>{esc(p)}</p>" for p in ps))
+        extra_res = {
+          "buying-guide": "<h2>合同与验收条款</h2><p>采购合同除价格和交期外，建议写明供货范围、技术规格、验收标准、质保期、响应时间与培训安排。若包含土建或安装，需明确界面划分：设备基础的标高与荷载由谁确认、电缆由谁敷设、二次接线由谁完成、调试由谁牵头。条款写得越具体，现场出现理解偏差时越容易解决。质保期内应保留完整的调试记录与故障处理记录，作为后续维护与责任界定的依据。</p>",
+          "selection-guide": "<h2>常见选型误区</h2><p>常见的误判包括把船上所有设备铭牌功率直接相加，忽略同时使用系数；只看有功功率而忽略功率因数与负荷率；没有校核大功率电机的启动电流；以及只按容量选设备，没有确认船端电压频率和接口。还有一种情况是为了省钱选刚好覆盖的容量，结果船型略有变化或首期只服务部分泊位，后期扩容既要停机又要增加母线改造费用。预留并联接口与扩展空间，往往比后期改造成本更低。</p>",
+          "ship-receiving": "<h2>船端改造如何安排</h2><p>船端改造通常先核对受电屏容量、保护形式与船级社要求，再确认电缆与插头的规格。若船舶短期内没有进厂计划，可以先准备可移动的适配电缆与转换接口，满足常用码头的连接要求。船东与码头方应在首次使用前共同确认送电顺序、急停复位步骤与异常处置流程，并把这些内容写入靠港操作卡片，减少因不熟悉流程导致的延误。</p>",
+          "wiring": "<h2>接线与调试检查</h2><p>接线完成后，先核对相序与进线电压，确认控制电源、加热除湿与风机转向正常，再逐路检查输出开关与插座箱的联锁信号。主回路要做绝缘与接地连续性检查，控制回路要逐点核对输入输出信号。负载试验应从低载逐步增加，观察电压频率、电流平衡与温升情况。若配置并网切换功能，还应在调试前确认同期定值与逆功率保护动作值，并进行模拟试验。</p>",
+        }
+        if r["slug"] in extra_res:
+            out.append(extra_res[r["slug"]])
         out.append('<h2>还需要哪些资料</h2><p>可以把具体船型、泊位条件和容量需求发给我们，工程师会按项目情况补充计算书、单线图建议与设备清单。也可以通过下方表单直接提交需求。</p>')
         return "".join(out), faqs
     return f'<p class="lead">{esc(r["summary"])}</p>', faqs
@@ -781,10 +794,17 @@ def resource_page(r, lang):
 
 # ------------------------------------------------------------------ 新闻
 def news_data():
-    f = ROOT / "data" / "news_auto.json"
     items = []
-    if f.exists():
-        items = json.loads(f.read_text(encoding="utf-8"))
+    seen = set()
+    for fn in ("news_auto.json", "news_human.json"):
+        f = ROOT / "data" / fn
+        if not f.exists():
+            continue
+        for a in json.loads(f.read_text(encoding="utf-8")):
+            if a.get("slug") in seen:
+                continue
+            seen.add(a.get("slug"))
+            items.append(a)
     items.sort(key=lambda a: (a.get("date", ""), a.get("slug", "")), reverse=True)
     return items
 
@@ -818,21 +838,72 @@ def cluster_page(c):
     tabs = "".join(f'<a class="btn lt" style="background:{"#0057a6;color:#fff" if x["slug"]==c["slug"] else "#eef5fc;color:#0057a6"};margin:0 8px 10px 0" href="/news/{x["slug"]}/">{esc(x["name"])}</a>' for x in CLUSTERS)
     if not items:
         items = '<p>栏目内容正在整理，欢迎先浏览<a href="/news/">全部资讯</a>。</p>'
+    extra_cluster = {
+      "faq": "<h2>怎样快速得到可用答案</h2><p>如果问题与具体项目有关，建议把船型、船舶电压频率、靠港负荷清单、泊位数与上级变压器情况整理成一页说明，再对照本栏目的问答逐项核对。多数选型分歧都能追溯到制式不清、负荷统计不全或船岸接口未确认这三类原因。工程人员也可以直接通过页面底部的表单提交需求，我们会按项目条件给出书面配置建议。</p>",
+      "gs": "<h2>我们如何开展岸电项目</h2><p>从前期勘查、负荷计算、单线图确认，到柜体装配、出厂试验、运输与现场调试，科嘉电气按项目节点逐项留档。交付资料通常包含出厂试验报告、竣工图、保护定值表、操作维护手册与培训记录。需要了解工厂试验安排或项目进度，可通过联系页面与工程师对接。</p>",
+      "hq": "<h2>询价与交付常见疑问</h2><p>客户常问供货周期、质保范围、备件供应与培训安排。一般情况下，标准低压机型在图纸确认后数周内可安排出厂，高压与集装箱式项目需按设计、元器件采购与试验计划排期。质保期内因产品质量导致的问题由厂家负责处理，易损件与人为操作问题按服务条款协商。具体以合同约定为准。</p>",
+      "hy": "<h2>行业观察的关注点</h2><p>岸电行业的变化不只体现在设备数量上，更体现在使用率、计费方式与船岸协同上。港口关注供电可靠性与运营收益，船东关注改造成本与使用便利，设备厂家则要解决不同制式、不同船型与沿海环境带来的工程细节。本栏目会持续整理公开政策、标准动态与项目经验，供相关方参考。</p>",
+      "hy海外": "<h2>海外项目的基本门槛</h2><p>海外岸电项目通常对标准符合性、文件语言、认证与交付周期有明确要求。报价前需要确认目的国电网制式、船端接口标准、是否需要第三方检验以及现场安装由谁负责。对于出口设备，英文图纸、试验报告与操作手册是基本配置，必要的认证应按项目所在国要求提前核对，避免设备到港后无法验收。</p>",
+      "zc": "<h2>资料准备与使用建议</h2><p>政策与标准类内容适合在项目立项、编制技术规格书和准备验收时查阅。建议把文中提到的标准编号、资料清单与检测项目记下来，与设计院、船东和设备厂家逐项确认。需要说明的是，各地政策与标准版本会更新，正式执行前请以主管部门发布的最新文件和项目合同约定为准。</p>",
+    }
+    cl_extra = extra_cluster.get(c["slug"], "")
     body = banner(c["name"], c["desc"], [("首页", "/"), ("新闻资讯", "/news/"), (c["name"], "")], "ws-2")
-    body += f'<section class="sec" style="padding-bottom:10px"><div class="wrap"><div style="margin-bottom:20px">{tabs}</div>{items}</div></section>' + enrich.zh_cluster(c)
+    body += f'<section class="sec" style="padding-bottom:10px"><div class="wrap"><div style="margin-bottom:20px">{tabs}</div>{items}</div></section>'
+    extra_cluster2 = {
+      "faq": "<p>从现场反馈看，客户问得最多的并不是复杂理论，而是几个直接影响采购与使用的问题：设备容量到底按什么口径算、船端电压频率不匹配怎么办、并网切换是否必须做、沿海环境要不要额外防腐、验收需要准备哪些资料。把这些问题一次说清楚，比反复比较参数表更有用。栏目里的每篇问答都尽量给出直接结论，再补充适用条件和例外情况，便于不同角色按需查阅。<p>需要提醒的是，问答内容用于一般性技术参考，涉及高压系统、船级社要求或并网操作时，仍应由具备相应资质的单位出具设计方案并按规程执行。若遇到栏目尚未覆盖的问题，可以通过联系页面留言，我们会把典型问题整理成新的答复。</p></p>",
+      "gs": "<p>工厂在排产时会按项目制式、容量和配置拆分任务：柜体加工与喷涂、铜排与元件装配、二次接线、通电老化与出厂试验。每台设备在出厂前都要完成绝缘、耐压、空载、负载、保护与联锁检查，并保存记录。交付不是把设备运到现场就结束，调试与培训同样影响后续使用，所以我们通常会在发货前与客户确认现场条件、到货计划和调试窗口。<p>设备到场后，服务工程师会按调试计划逐项核对安装状态、接线正确性与保护定值，并对操作人员进行现场培训。培训内容包括送电前检查、插拔顺序、告警识别与紧急停机处置，培训记录随项目资料一并归档。<p>对于需要配合改造的现场，我们也会提前核对开关柜位置、母排接口与二次信号点表，尽量把问题留在图纸阶段解决。项目完成后，相关图纸与记录会按约定移交，方便业主后续维护与扩容。涉及系统联调与试运行的环节，双方现场负责人应共同确认条件后再启动。</p></p></p>",
+      "hq": "<p>询价阶段提供的信息越完整，方案与报价越接近实际。建议至少说明船型、船舶电压频率、靠港负荷、泊位数量、安装位置与上级配电条件，并告知是否需要隔离变压器、插座箱、电缆管理、计量计费或并网切换。对于分期实施的项目，也可以在首期就说明后续扩展计划，方便在母排、柜体空间与控制程序上预留条件，减少二次改造带来的停机损失。<p>关于质保与响应，合同通常会约定质保期限、响应时限与备件供应方式。日常使用中保留运行记录与告警记录，有助于快速判断问题原因。易损件如滤网、风机、密封条等建议按现场环境制定更换周期，避免小问题拖成停机故障。<p>若是首次合作，也可以先从小容量单机或备件采购开始，熟悉流程后再推进整套系统。我们更希望客户把真实工况讲清楚，哪怕听起来零散，也比套用模板更有助于给出合适配置。答复会尽量说明依据与假设，便于客户做内部汇报和预算判断。若项目时间较紧，可以在留言中注明期望节点，我们会优先安排对应工程师跟进。</p></p></p>",
+      "hy海外": "<p>与国内项目相比，海外交付多出文件、认证、包装运输与现场协调几个环节。常见做法是在合同签订前确认语言版本、图纸深度、试验见证方式与备件清单，发货前完成英文铭牌、操作手册与装箱文件核对。若项目所在地区对并网、电气安全或船岸连接有额外规定，应提前与当地代理或业主确认，不要等设备到港后再补做，否则容易产生滞港与整改费用。<p>海外项目沟通还要注意时区与文件版本管理。图纸审批、设计变更与发货清单最好通过固定渠道流转并保留记录，重要节点由双方书面确认。这样即便参与人员发生变动，也能追溯历史决定，减少误解和重复劳动。</p></p>",
+    }
+    if cl_extra:
+        body += f'<section class="sec" style="padding-top:0"><div class="wrap"><div class="prose" style="max-width:980px">{cl_extra}{extra_cluster2.get(c["slug"], "")}</div></div></section>'
+    body += enrich.zh_cluster(c)
     write(f"/news/{c['slug']}/", page("zh", f"/news/{c['slug']}/", f"{c['name']}_{c['kw']}-科嘉电气", f"{c['name']}栏目：{c['desc']} 科嘉电气岸电专题站持续更新。", body, f"{c['kw']},{c['name']}", [crumb_ld([("首页", "/"), ("新闻资讯", "/news/"), (c["name"], f"/news/{c['slug']}/")])], banner="ws-2"))
     add_url(SITE + f"/news/{c['slug']}/", "0.6", "daily")
 
 def article_page(a):
     paras = "".join(f"<p>{esc(p)}</p>" for p in a["body"])
+    tldr_html = ""
+    if a.get("tldr"):
+        li = "".join(f"<li>{esc(x)}</li>" for x in a["tldr"])
+        tldr_html = f'<div style="background:#f2f8ff;border-left:4px solid #0057a6;padding:14px 20px;margin:18px 0;border-radius:4px"><b style="color:#0d3a70">先看结论</b><ul style="margin:8px 0 0;padding-left:20px">{li}</ul></div>'
+    sec_html = ""
+    for sec in a.get("sections", []):
+        sec_html += f'<h2>{esc(sec["h2"])}</h2>'
+        sec_html += "".join(f"<p>{esc(x)}</p>" for x in sec.get("p", []))
+        if sec.get("ul"):
+            sec_html += '<ul class="ul">' + "".join(f"<li>{esc(x)}</li>" for x in sec["ul"]) + "</ul>"
     faqs = a.get("faq") or []
+    author_html = ""
+    if a.get("tldr") or a.get("sections"):
+        author_html = '<div style="border-top:1px solid #e3e9f1;margin-top:26px;padding-top:14px;color:#5b6675;font-size:14px"><b>作者：</b>山东科嘉电气有限公司岸电技术团队，长期从事岸电变频电源、船用电源系统与港口岸电项目设计、制造与现场调试。</div>'
+        cl = a.get("cluster", "js")
+        rel = {
+            "js": [("/products/low-voltage-shore-power/", "低压岸电变频电源"), ("/products/high-voltage-shore-power/", "高压岸电变频电源"), ("/resources/selection-guide/", "选型指南")],
+            "xt": [("/products/", "岸电产品中心"), ("/resources/capacity-calculator/", "容量计算工具"), ("/cases/", "工程案例")],
+            "wx": [("/service/", "运维与服务"), ("/resources/checklist/", "验收清单"), ("/products/", "配套部件")],
+            "zc": [("/resources/standards/", "岸电标准解读"), ("/resources/checklist/", "验收清单"), ("/downloads/", "产品样册下载")],
+            "case": [("/cases/", "工程案例"), ("/solutions/", "解决方案"), ("/applications/", "应用场景")],
+            "hy海外": [("/en/", "English Site"), ("/en/products/", "Products"), ("/en/contact/", "Contact")],
+            "faq": [("/resources/faq/", "岸电 FAQ"), ("/resources/glossary/", "术语表"), ("/contact/", "技术咨询")],
+        }.get(cl, [("/products/", "岸电产品中心"), ("/solutions/", "解决方案"), ("/contact/", "联系我们")])
+        links = "　".join(f'<a href="{u}">{esc(t)}</a>' for u, t in rel)
+        author_html += f'<div style="margin-top:10px;font-size:14px"><b>相关阅读：</b>{links}</div>'
     body = banner(a["title"], a["desc"], [("首页", "/"), ("新闻资讯", "/news/"), (a.get("cluster_name", "技术文章"), f"/news/{a.get('cluster','js')}/"), ("正文", "")], a.get("img", "ws-3"))
-    body += f'''<section class="sec"><div class="wrap"><article class="prose" style="max-width:860px;margin:0 auto"><div class="meta">发布时间：{esc(a['date'])} · 栏目：{esc(a.get('cluster_name',''))} · 标签：{esc(a.get('kw',''))}</div>
-{paras}{('<h2>常见问题</h2>' + faq_html(faqs)) if faqs else ''}
-<p class="note">本文由科嘉电气岸电技术团队整理，内容为一般性技术说明，具体项目请以设计文件与技术协议为准。</p></article></div></section>''' + cta_band("zh") + f'<section class="sec alt" style="padding-top:0"><div class="wrap">{inquiry_form("zh")}</div></section>'
+    body += f'<section class="sec"><div class="wrap"><article class="prose" style="max-width:860px;margin:0 auto"><div class="meta">发布时间：{esc(a["date"])} · 栏目：{esc(a.get("cluster_name",""))} · 标签：{esc(a.get("kw",""))}</div>'
+    body += tldr_html + paras + sec_html
+    if faqs:
+        body += '<h2>常见问题</h2>' + faq_html(faqs)
+    body += author_html
+    body += '<p class="note">本文由科嘉电气岸电技术团队整理，内容为一般性技术说明，具体项目请以设计文件与技术协议为准。</p></article></div></section>'
+    body += cta_band("zh") + f'<section class="sec alt" style="padding-top:0"><div class="wrap">{inquiry_form("zh")}</div></section>'
+    full_text = "".join(a.get("body", [])) + "".join("".join(x.get("p", [])) for x in a.get("sections", []))
     ld = [{"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["desc"], "datePublished": a["date"], "dateModified": a["date"],
-           "author": {"@type": "Organization", "name": C["name"]}, "publisher": {"@type": "Organization", "name": C["name"], "logo": {"@type": "ImageObject", "url": SITE + "/img/logo.png"}},
-           "mainEntityOfPage": SITE + f"/news/{a['slug']}.html"},
+           "inLanguage": "zh-CN", "articleSection": a.get("cluster_name", "技术文章"), "keywords": a.get("kw", ""), "wordCount": len(full_text),
+           "author": {"@type": "Organization", "name": C["name"] + "岸电技术团队", "url": SITE + "/about/"},
+           "publisher": {"@type": "Organization", "name": C["name"], "logo": {"@type": "ImageObject", "url": SITE + "/img/logo.png"}},
+           "mainEntityOfPage": {"@type": "WebPage", "@id": SITE + f"/news/{a['slug']}.html"},
+           "isPartOf": {"@type": "WebSite", "name": C["name"] + "岸电专题站", "url": SITE + "/"}},
           crumb_ld([("首页", "/"), ("新闻资讯", "/news/"), (a.get("cluster_name", "技术文章"), f"/news/{a.get('cluster','js')}/"), (a["title"], f"/news/{a['slug']}.html")])]
     if faqs:
         ld.append(faq_ld(faqs))
@@ -860,7 +931,7 @@ def contact_page(lang):
         body += f'''<section class="sec"><div class="wrap"><div class="two"><div class="prose"><h2 style="margin-top:0">联系方式</h2>
 <p><b>公司：</b>{C['name']}</p><p><b>地址：</b>{C['addr']}</p><p><b>电话：</b>{C['phone']}（微信同号）</p><p><b>邮箱：</b>{C['email']}</p><p><b>WhatsApp：</b>{C['whatsapp']}</p>
 <h3>咨询时建议提供</h3><ul class="ul"><li>船型与靠港时长</li><li>船舶电压、频率与主要负荷</li><li>泊位数量与码头供电条件</li><li>是否需要并网切换、计量或船上改造配合</li></ul>
-<img src="/img/qr-wechat.png" alt="科嘉电气微信二维码" width="150" height="150" style="margin-top:10px"></div>{inquiry_form('zh')}</div></div></section>''' + enrich.zh_hub("contact")
+<img src="/img/qr-wechat.png" alt="科嘉电气微信二维码" width="150" height="150" style="margin-top:10px"></div>{inquiry_form('zh')}</div></div></section><section class="sec" style="padding-top:0"><div class="wrap"><div class="prose" style="max-width:980px"><h2>咨询前可以先准备什么</h2><p>为了让工程师尽快给出可用方案，建议把项目信息整理成简短清单：靠港船型与典型靠港时长、船舶额定电压与频率、主要用电设备与功率、泊位数量与码头布局、上级变压器容量与进线开关规格、是否需要并网切换与计量计费。若手边有船端受电屏照片、单线图或现场平面图，也可以一并发来，有助于减少来回确认。我们通常在一个工作日内回复初步配置思路，涉及高压或集装箱式系统时会先沟通可行性与交付周期。</p><h2>常见咨询问题</h2><ul class="ul"><li>只有一条300kVA散货船靠港，是选低压岸电还是移动式？</li><li>船舶为440V/60Hz，码头只有380V/50Hz，如何转换？</li><li>老旧码头场地狭窄，设备基础与电缆通道如何布置？</li><li>项目需要计量计费或与船端并网切换，报价时需提供哪些资料？</li></ul><p>如果暂时无法整理完整资料，也可以先发来船舶照片、受电屏铭牌和泊位平面图，由工程师协助判断制式与估算容量。对于需要现场勘察的项目，我们可以按区域安排时间，重点查看设备运输通道、基础位置、电缆路径、上级配电室与接地条件，再出具勘察记录和配置建议。</p></div></div></section>''' + enrich.zh_hub("contact")
         write("/contact/", page("zh", "/contact/", "联系科嘉电气_岸电电源选型与报价咨询", "岸电电源选型与报价咨询：提交船型、靠港容量、现有供电制式与码头条件，1 个工作日内给出配置建议与初步报价。", body, "岸电电源报价,岸电选型咨询", [crumb_ld([("首页", "/"), ("联系我们", "/contact/")])], banner="ws-2"))
         add_url(SITE + "/contact/", "0.7", "monthly")
     else:
@@ -936,6 +1007,7 @@ language: zh-CN, en
 organization: {C['name']}
 description: 船用岸电变频电源、岸电系统与配套部件制造商
 llms: {SITE}/llms.txt
+llms_full: {SITE}/llms-full.txt
 geo: {SITE}/geo.json
 sitemap: {SITE}/sitemap.xml
 """)
@@ -947,7 +1019,35 @@ sitemap: {SITE}/sitemap.xml
                "resources": [{"name": r["name"], "url": f"{SITE}/resources/{r['slug']}/"} for r in RESOURCES]},
            "pages": len(urls), "news_count": len(news)}
     write("/geo.json", json.dumps(geo, ensure_ascii=False, indent=1))
-    write("/robots.txt", f"User-agent: *\nAllow: /\nDisallow: /urls.json\n\nSitemap: {SITE}/sitemap.xml\n")
+    ai_bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "anthropic-ai", "PerplexityBot", "Perplexity-User",
+               "Google-Extended", "Applebot-Extended", "CCBot", "Amazonbot", "meta-externalagent", "cohere-ai", "YouBot", "Diffbot", "AI2Bot",
+               "Timpibot", "Bytespider", "Baiduspider", "Googlebot", "Bingbot"]
+    rb = ["User-agent: *", "Allow: /", "Disallow: /urls.json", ""]
+    for b in ai_bots:
+        rb += [f"User-agent: {b}", "Allow: /", ""]
+    rb += [f"Sitemap: {SITE}/sitemap.xml", f"# LLM index: {SITE}/llms.txt", f"# Full index: {SITE}/llms-full.txt"]
+    write("/robots.txt", "\n".join(rb) + "\n")
+    # llms-full.txt：全站文章/产品/方案/场景索引，便于 AI 抓取一次拿全
+    full = [f"# {C['name']} 船用岸电变频电源专题站 - 完整索引", "", f"> {SITE}；更新日期：{TODAY}；共 {len(urls)} 个页面。", ""]
+    full += ["## 新闻与技术文章", ""]
+    for a in news:
+        full.append(f"- [{a['title']}]({SITE}/news/{a['slug']}.html): {a.get('desc','')}")
+    full += ["", "## 产品系列与型号", ""]
+    for s in SERIES:
+        full.append(f"- [{s['name']}]({SITE}/products/{s['slug']}/): {s['caps'][0]}–{s['caps'][-1]}kVA，{s['vin']} {s['fin']} → {s['vout']}")
+    for m in MODELS:
+        full.append(f"- [{m['code']} {m['cap']}kVA {m['series']['name']}]({SITE}/products/{m['slug']}/)")
+    full += ["", "## 解决方案", ""]
+    for x in SOLUTIONS:
+        full.append(f"- [{x['name']}]({SITE}/solutions/{x['slug']}/)")
+    full += ["", "## 应用场景", ""]
+    for sc in SCENES:
+        full.append(f"- [{sc['name']}]({SITE}/applications/{sc['slug']}/)")
+    full += ["", "## 技术资料", ""]
+    for r in RESOURCES:
+        full.append(f"- [{r['name']}]({SITE}/resources/{r['slug']}/): {r['summary']}")
+    full += ["", "## 全部页面 URL", ""] + [f"- {u}" for u in urls]
+    write("/llms-full.txt", "\n".join(full))
     write("/indexnow.txt", f"IndexNow key: {INDEXNOW_KEY}\nEndpoint: https://api.indexnow.org/indexnow\nKey location: {SITE}/{INDEXNOW_KEY}.txt\n")
     write(f"/{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
 
@@ -1020,7 +1120,7 @@ def build():
 <section class="sec alt"><div class="wrap"><div class="sh center"><small>Applications</small><h2>Applications <span>Across the Port</span></h2></div><div class="grid g4">{scs}</div><div class="more-line"><a href="/en/applications/">All applications →</a></div></div></section>
 <section class="stats"><div class="wrap"><div><b>10–2000 kVA</b><span>Capacity range</span></div><div><b>4 Series</b><span>LV / HV / Mobile / 400Hz</span></div><div><b>16 Scenarios</b><span>Ports and vessels</span></div><div><b>≥96%</b><span>Efficiency at rated load</span></div></div></section>
 <section class="sec"><div class="wrap"><div class="sh"><small>News</small><h2>Technical <span>Notes</span></h2></div><div class="grid g4">{ncards}</div><div class="more-line"><a href="/en/news/">All technical notes →</a></div></div></section>''' + cta_band("en") + f'<section class="sec alt" style="padding-top:0"><div class="wrap">{inquiry_form("en")}</div></section>'
-    write("/en/", page("en", "/", "Shore Power Supply Manufacturer | Shore-to-Ship Power & Frequency Converter", "Marine shore power supply and shore-to-ship power systems: 10–2000 kVA, 380/440 V low voltage and 6.6/11 kV high voltage, 50 Hz to 60 Hz conversion, shore connection boxes, seamless transfer and metering.", ebody,
+    write("/en/", page("en", "/", "Shore Power Supply Manufacturer | Shore-to-Ship Systems", "Marine shore power supply and shore-to-ship power systems: 10–2000 kVA LV/HV converters, 50/60 Hz conversion, connection boxes, seamless transfer and metering.", ebody,
                         "shore power supply, shore-to-ship power, cold ironing, HVSC, 400Hz ground power unit",
                         [{"@context": "https://schema.org", "@type": "WebSite", "name": "Kejia Shore Power", "url": SITE + "/en/", "inLanguage": "en"}], banner="hero-1"))
     add_url(SITE + "/en/", "0.9", "daily")

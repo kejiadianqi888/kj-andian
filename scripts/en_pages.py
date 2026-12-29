@@ -150,7 +150,7 @@ def series(B, s):
     ld = [B["crumb_ld"]([("Home", "/en/"), ("Products", "/en/products/"), (s["en"], f"/en/products/{s['slug']}/")]),
           {"@context": "https://schema.org", "@type": "Product", "name": s["en"], "sku": s["code"], "brand": {"@type": "Brand", "name": "Kejia Electric"}, "description": s["summary_en"],
            "offers": {"@type": "Offer", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": SITE + f"/en/products/{s['slug']}/"}}]
-    B["write"](f"/en/products/{s['slug']}/", B["page"]("en", f"/products/{s['slug']}/", f"{s['en']} | {caps[0]}–{caps[-1]} kVA Shore Power Converter", s["summary_en"], body, f"{s['kw_en']}, shore power converter", ld, banner=s["img"]))
+    B["write"](f"/en/products/{s['slug']}/", B["page"]("en", f"/products/{s['slug']}/", f"{s['en']} | {caps[0]}-{caps[-1]} kVA", s["summary_en"], body, f"{s['kw_en']}, shore power converter", ld, banner=s["img"]))
     B["add_url"](SITE + f"/en/products/{s['slug']}/", "0.8", "weekly")
 
 
@@ -177,7 +177,7 @@ def model(B, m):
 </div></div></section>''' + B["cta_band"]("en") + f'<section class="sec alt" style="padding-top:0"><div class="wrap">{B["inquiry_form"]("en", title=f"RFQ {code}")}</div></section>'
     ld = [B["crumb_ld"]([("Home", "/en/"), ("Products", "/en/products/"), (s["en"], f"/en/products/{s['slug']}/"), (code, f"/en/products/{m['slug']}/")]),
           {"@context": "https://schema.org", "@type": "Product", "name": f"{code} {cap} kVA {s['en']}", "sku": code, "brand": {"@type": "Brand", "name": "Kejia Electric"}, "description": f"{code} {cap} kVA shore power converter"}]
-    B["write"](f"/en/products/{m['slug']}/", B["page"]("en", f"/products/{m['slug']}/", f"{code} {cap} kVA {s['en']} | Shore Power Converter", f"{code} {cap} kVA shore power converter: {d['vin']} input, {d['vout']} output, efficiency ≥96%, IP54, C5-M coating.", body, f"{cap} kVA shore power converter, {code}", ld, banner=s["img"]))
+    B["write"](f"/en/products/{m['slug']}/", B["page"]("en", f"/products/{m['slug']}/", f"{code} {cap} kVA Shore Power Converter", f"{code} {cap} kVA shore power converter: {d['vin']} input, {d['vout']} output, efficiency ≥96%, IP54, C5-M coating.", body, f"{cap} kVA shore power converter, {code}", ld, banner=s["img"]))
     B["add_url"](SITE + f"/en/products/{m['slug']}/", "0.6", "weekly")
 
 
@@ -207,7 +207,7 @@ def products_hub(B):
     body += f'<section class="sec alt" style="padding-top:10px"><div class="wrap"><div class="sh"><small>Product Lines</small><h2>Four <span>Product Lines</span></h2></div><div class="grid g4">{cards}</div></div></section>'
     body += f'<section class="sec"><div class="wrap"><div class="sh"><small>Components</small><h2>Key <span>Components</span></h2><p>A shore power system combines conversion, isolation, connection, transfer, metering and monitoring.</p></div><div class="grid g4">{parts}</div></div></section>'
     body += '<section class="sec"><div class="wrap"><div class="prose" style="max-width:980px"><h2>How to use this catalogue</h2><p>Start with the four converter lines: low voltage ASL for 10–500 kVA vessels, high voltage ASH for 630–2000 kVA berths and large ships, containerised ASM for shipyards and temporary berths, and ASF 400 Hz static power for naval and aviation use. Each series page lists capacity steps, input and output, topology and selection guidance; each model page adds estimated currents, breaker reference and dimensions.</p><p>Then select the matching components: isolation transformer, socket box, cable management, seamless transfer, metering, monitoring, harmonic mitigation and corrosion protection. Supplying the complete chain from one source simplifies interface responsibility and spare parts management.</p><p>For projects with parallel units, seamless transfer or billing, tell us at the enquiry stage so that busbars, control logic and protection settings are prepared in the factory.</p></div></div></section>'
-    B["write"]("/en/products/", B["page"]("en", "/products/", "Shore Power Products | LV & HV Converters, Mobile & 400Hz Units", "Shore power product range: low voltage 10–500 kVA, high voltage 630–2000 kVA, containerised 100–630 kVA and 400 Hz 30–200 kVA, plus isolation transformers, socket boxes and monitoring.", body, "shore power supply, shore power products, HVSC, LVSC", [B["crumb_ld"]([("Home", "/en/"), ("Products", "/en/products/")])], banner="p-asl-1"))
+    B["write"]("/en/products/", B["page"]("en", "/products/", "Shore Power Products | LV/HV Converters & 400Hz", "Shore power product range: low voltage 10–500 kVA, high voltage 630–2000 kVA, containerised 100–630 kVA and 400 Hz 30–200 kVA, plus isolation transformers, socket boxes and monitoring.", body, "shore power supply, shore power products, HVSC, LVSC", [B["crumb_ld"]([("Home", "/en/"), ("Products", "/en/products/")])], banner="p-asl-1"))
     B["add_url"](SITE + "/en/products/", "0.8", "weekly")
 
 
@@ -333,7 +333,7 @@ def solutions_hub(B):
     body = B["banner"]("Shore Power Solutions", "16 solutions from frequency conversion and voltage selection to retrofit, seamless transfer and system design", [("Home", "/en/"), ("Solutions", "")], "hero-2")
     body += f'<section class="sec"><div class="wrap"><div class="grid g3">{cards}</div></div></section>'
     body += '<section class="sec"><div class="wrap"><div class="prose" style="max-width:980px"><h2>From concept to commissioning</h2><p>Solutions describe how a system is composed and implemented, while product pages describe equipment ratings. Read them together: for example, the 50 Hz to 60 Hz solution pairs with the ASL low voltage series for smaller berths and the ASH high voltage series for large ships.</p><p>Each solution page covers composition, implementation steps, grid interface, deliverables and FAQ, so technical and commercial readers can both find what they need.</p></div></div></section>' + B["cta_band"]("en")
-    B["write"]("/en/solutions/", B["page"]("en", "/solutions/", "Shore Power Solutions | 50/60 Hz Conversion, HV Retrofit, Seamless Transfer", "Shore power solutions: 50 Hz to 60 Hz conversion, HV and LV retrofit, legacy terminal upgrade, oil-to-electric, seamless transfer and system design.", body, "shore power solutions, cold ironing system", [B["crumb_ld"]([("Home", "/en/"), ("Solutions", "/en/solutions/")])], banner="hero-2"))
+    B["write"]("/en/solutions/", B["page"]("en", "/solutions/", "Shore Power Solutions | 50/60Hz Conversion & Retrofit", "Shore power solutions: 50 Hz to 60 Hz conversion, HV and LV retrofit, legacy terminal upgrade, oil-to-electric, seamless transfer and system design.", body, "shore power solutions, cold ironing system", [B["crumb_ld"]([("Home", "/en/"), ("Solutions", "/en/solutions/")])], banner="hero-2"))
     B["add_url"](SITE + "/en/solutions/", "0.7", "weekly")
 
 
@@ -343,7 +343,7 @@ def services_hub(B):
     body = B["banner"]("Service & Support", "Selection, design, commissioning, acceptance, O&M, spare parts, training and warranty", [("Home", "/en/"), ("Service", "")], "ws-5")
     body += f'<section class="sec"><div class="wrap"><div class="grid g4">{cards}</div></div></section>'
     body += '<section class="sec"><div class="wrap"><div class="prose" style="max-width:980px"><h2>Support across the project lifecycle</h2><p>Most project risk sits in the early decisions: capacity, voltage level and interface. Our selection and design services aim to settle those before equipment is ordered. During construction and commissioning we support installation checks, protection settings, interlock tests and load trials. After handover, maintenance, spare parts, training and warranty response keep the system in service.</p><p>Services can be included in the equipment contract or arranged separately after commissioning.</p></div></div></section>' + B["cta_band"]("en")
-    B["write"]("/en/service/", B["page"]("en", "/service/", "Shore Power Service & Support | Commissioning, O&M, Spare Parts", "Full lifecycle shore power service: sizing, system design, installation, commissioning, acceptance, maintenance, spare parts and training.", body, "shore power service", [B["crumb_ld"]([("Home", "/en/"), ("Service", "/en/service/")])], banner="ws-5"))
+    B["write"]("/en/service/", B["page"]("en", "/service/", "Shore Power Service | Commissioning & O&M Support", "Full lifecycle shore power service: sizing, system design, installation, commissioning, acceptance, maintenance, spare parts and training.", body, "shore power service", [B["crumb_ld"]([("Home", "/en/"), ("Service", "/en/service/")])], banner="ws-5"))
     B["add_url"](SITE + "/en/service/", "0.6", "monthly")
 
 
@@ -382,5 +382,5 @@ def about(B):
 <h2>Service</h2><ul class="ul"><li>Selection and capacity calculation</li><li>System design and drawings</li><li>Installation guidance and commissioning</li><li>Acceptance testing and training</li><li>O&amp;M, spare parts and warranty support</li></ul>
 <h2>Contact</h2><p>Address: {esc(C['addr_en'])}<br>Tel: {esc(C['phone_en'])}<br>Email: {esc(C['email'])}<br>WhatsApp: {esc(C['whatsapp'])}</p>
 </div></div></section>''' + B["cta_band"]("en")
-    B["write"]("/en/about/", B["page"]("en", "/about/", "About Shandong Kejia Electric | Shore Power Manufacturer", "Shandong Kejia Electric manufactures shore power converters from 10 to 2000 kVA, including LV, HV, containerised and 400 Hz systems, with professional testing and lifecycle service.", body, "shore power manufacturer, Kejia Electric", [B["crumb_ld"]([("Home", "/en/"), ("About", "/en/about/")])], banner="ws-6"))
+    B["write"]("/en/about/", B["page"]("en", "/about/", "About Shandong Kejia Electric | Shore Power Manufacturer", "Shandong Kejia Electric makes shore power converters from 10 to 2000 kVA: LV, HV, containerised and 400 Hz systems, with factory testing and lifecycle service.", body, "shore power manufacturer, Kejia Electric", [B["crumb_ld"]([("Home", "/en/"), ("About", "/en/about/")])], banner="ws-6"))
     B["add_url"](SITE + "/en/about/", "0.6", "monthly")
