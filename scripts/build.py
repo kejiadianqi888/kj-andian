@@ -61,7 +61,7 @@ def alt_urls(path):
         p = p[2:].lstrip("/")
     return "/" + p, "/en/" + p
 
-def page(lang, path, title, desc, body, kw="", jsonld=None, canonical=None, banner=None, noindex=False, extra_head=""):
+def page(lang, path, title, desc, body, kw="", jsonld=None, canonical=None, banner=None, noindex=False, og_type=None, published=None, og_section=None, extra_head=""):
     """lang: zh|en; path: 站内绝对路径（zh 以 / 开头；en 以 / 开头，不含 /en 前缀，会自动加）"""
     p = path
     if lang == "en" and not p.startswith("/en/"):
@@ -101,11 +101,20 @@ def page(lang, path, title, desc, body, kw="", jsonld=None, canonical=None, bann
     else:
         head_title = title
         html_lang = "zh-CN"
+    og_article = ""
+    if (og_type or "website") == "article" and published:
+        pub_iso = f"{published}T00:00:00+08:00"
+        og_article = (f'<meta property="article:published_time" content="{pub_iso}">'
+                      f'<meta property="article:modified_time" content="{pub_iso}">'
+                      f'<meta property="article:section" content="{esc(og_section or "岸电技术")}">'
+                      f'<meta property="article:author" content="{esc(C["name"] + "岸电技术团队")}">')
     return f'''<!DOCTYPE html><html lang="{html_lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(head_title)}</title><meta name="description" content="{esc(desc)}"><meta name="keywords" content="{esc(kw)}">
 <link rel="canonical" href="{loc}">{alts}<meta name="robots" content="{'noindex' if noindex else 'index,follow'}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="{esc(C['name'] if lang=='zh' else C['name_en'])}"><meta property="og:title" content="{esc(head_title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{loc}">
-<meta property="og:image" content="{SITE}/img/{banner or 'hero-1'}.webp"><meta name="theme-color" content="#0057a6">
+<meta property="og:type" content="{og_type or 'website'}"><meta property="og:site_name" content="{esc(C['name'] if lang=='zh' else C['name_en'])}"><meta property="og:title" content="{esc(head_title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{loc}">{og_article}
+<meta property="og:image" content="{SITE}/img/{banner or 'hero-1'}.webp"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="{'zh_CN' if lang=='zh' else 'en_US'}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(head_title)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{SITE}/img/{banner or 'hero-1'}.webp">
+<meta name="theme-color" content="#0057a6">
 <link rel="icon" href="/img/logo.png"><link rel="stylesheet" href="/assets/site.css"><script type="application/ld+json">{json.dumps(org_ld, ensure_ascii=False)}</script>{ld}{extra_head}
 </head><body>{tpl.header(lang, p[3:] if lang=="en" and p.startswith("/en/") else p, C)}<main>{body}</main>{tpl.footer(lang, C)}<script src="/assets/site.js" defer></script></body></html>'''
 
@@ -793,11 +802,18 @@ def resource_page(r, lang):
         add_url(SITE + f"/en/resources/{r['slug']}/", "0.5", "monthly")
 
 # ------------------------------------------------------------------ 新闻
+_NEWS_CACHE = None
+_NAV_CACHE = None
+
 def news_data():
+    global _NEWS_CACHE
+    if _NEWS_CACHE is not None:
+        return _NEWS_CACHE
     items = []
     seen = set()
     files = [ROOT / "data" / "news_auto.json", ROOT / "data" / "news_human.json"]
     files += sorted((ROOT / "data" / "bulk").glob("news_bulk_*.json"))
+    files += sorted((ROOT / "data" / "bulk2").glob("news_bulk2_*.json"))
     for f in files:
         if not f.exists():
             continue
@@ -810,7 +826,55 @@ def news_data():
                 a["cluster"] = "ov"
             items.append(a)
     items.sort(key=lambda a: (a.get("date", ""), a.get("slug", "")), reverse=True)
+    _NEWS_CACHE = items
     return items
+
+NEWS_PER_PAGE = 60
+
+
+def news_item_html(chunk):
+    return "".join(f'<div class="news-item"><div class="dt"><b>{esc(a["date"][8:10])}</b><span>{esc(a["date"][:7])}</span></div><div><h3><a href="/news/{a["slug"]}.html">{esc(a["title"])}</a></h3><p>{esc(a["desc"])}</p></div></div>' for a in chunk)
+
+
+def pager_html(total_pages, cur, base):
+    if total_pages <= 1:
+        return ""
+    def u(k):
+        return base if k == 0 else f"{base}page/{k+1}/"
+    nums = []
+    lo = max(0, cur - 3)
+    hi = min(total_pages, cur + 4)
+    if lo > 0:
+        nums.append(f'<a href="{u(0)}">1</a>')
+        if lo > 1:
+            nums.append('<span style="padding:7px 4px;color:#7b8899">...</span>')
+    for k in range(lo, hi):
+        nums.append(f'<a class="{"on" if k == cur else ""}" href="{u(k)}">{k+1}</a>')
+    if hi < total_pages:
+        if hi < total_pages - 1:
+            nums.append('<span style="padding:7px 4px;color:#7b8899">...</span>')
+        nums.append(f'<a href="{u(total_pages-1)}">{total_pages}</a>')
+    prev = f'<a href="{u(cur-1)}">上一页</a>' if cur > 0 else ""
+    nxt = f'<a href="{u(cur+1)}">下一页</a>' if cur + 1 < total_pages else ""
+    return f'<div class="pager">{prev}{"".join(nums)}{nxt}</div>'
+
+
+def art_nav(a):
+    """按发布时间排序的前后篇，用于文章底部导航。"""
+    global _NAV_CACHE
+    if _NAV_CACHE is None:
+        items = news_data()
+        _NAV_CACHE = {}
+        for i, x in enumerate(items):
+            _NAV_CACHE[x["slug"]] = (items[i + 1] if i + 1 < len(items) else None,
+                                     items[i - 1] if i > 0 else None)
+    return _NAV_CACHE.get(a["slug"], (None, None))
+
+
+def itemlist_ld(chunk, base=None):
+    return {"@context": "https://schema.org", "@type": "ItemList",
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": x["title"], "url": SITE + f"/news/{x['slug']}.html"} for i, x in enumerate(chunk)]}
+
 
 def news_hub():
     news = news_data()
@@ -823,11 +887,18 @@ def news_hub_page(lang):
     if not is_en:
         cl = "".join(f'<a class="btn lt" style="background:#eef5fc;color:#0057a6;margin:0 8px 10px 0" href="/news/{c["slug"]}/">{esc(c["name"])}</a>' for c in CLUSTERS)
         news = news_data()
-        items = "".join(f'<div class="news-item"><div class="dt"><b>{esc(a["date"][8:10])}</b><span>{esc(a["date"][:7])}</span></div><div><h3><a href="/news/{a["slug"]}.html">{esc(a["title"])}</a></h3><p>{esc(a["desc"])}</p></div></div>' for a in news[:30])
-        body = banner("新闻资讯", "岸电技术文章、选型指南、政策标准与项目动态，每天更新", [("首页", "/"), ("新闻资讯", "")], "ws-1")
-        body += f'<section class="sec"><div class="wrap"><div style="margin-bottom:20px">{cl}</div>{items}</div></section>'
-        write("/news/", page("zh", "/news/", "岸电行业资讯_政策标准_技术文章-科嘉电气", "岸电行业资讯与技术文章：港口岸电政策、标准动态、选型计算、施工验收与运维知识，每天更新。", body, "岸电资讯,岸电技术文章,岸电政策", [crumb_ld([("首页", "/"), ("新闻资讯", "/news/")])], banner="ws-1"))
-        add_url(SITE + "/news/", "0.8", "daily")
+        per = NEWS_PER_PAGE
+        chunks = [news[i:i + per] for i in range(0, len(news), per)] or [[]]
+        total = len(chunks)
+        desc = "岸电行业资讯与技术文章：港口岸电政策、标准动态、选型计算、施工验收与运维知识，每天更新。"
+        for i, chunk in enumerate(chunks):
+            url = "/news/" if i == 0 else f"/news/page/{i+1}/"
+            title = "岸电行业资讯_政策标准_技术文章-科嘉电气" if i == 0 else f"岸电行业资讯_第{i+1}页-科嘉电气"
+            body = banner("新闻资讯", "岸电技术文章、选型指南、政策标准与项目动态，每天更新", [("首页", "/"), ("新闻资讯", "" if i == 0 else "/news/"), (f"第{i+1}页", "") if i else ("新闻资讯", "")], "ws-1")
+            body += f'<section class="sec"><div class="wrap"><div style="margin-bottom:20px">{cl}</div>{news_item_html(chunk)}{pager_html(total, i, "/news/")}</div></section>'
+            body += cta_band("zh")
+            write(url, page("zh", url, title, desc, body, "岸电资讯,岸电技术文章,岸电政策", [crumb_ld([("首页", "/"), ("新闻资讯", "/news/")]), itemlist_ld(chunk)], banner="ws-1"))
+            add_url(SITE + url, "0.8" if i == 0 else "0.4", "daily" if i == 0 else "weekly")
     else:
         news = news_data()
         items = "".join(f'<div class="news-item"><div class="dt"><b>{esc(a["date"][8:10])}</b><span>{esc(a["date"][:7])}</span></div><div><h3><a href="/news/{a["slug"]}.html">{esc(a["title"])}</a></h3><p>{esc(a["desc"])}</p></div></div>' for a in news[:20])
@@ -838,7 +909,9 @@ def news_hub_page(lang):
 
 def cluster_page(c):
     news = [a for a in news_data() if a.get("cluster") == c["slug"]]
-    items = "".join(f'<div class="news-item"><div class="dt"><b>{esc(a["date"][8:10])}</b><span>{esc(a["date"][:7])}</span></div><div><h3><a href="/news/{a["slug"]}.html">{esc(a["title"])}</a></h3><p>{esc(a["desc"])}</p></div></div>' for a in news[:40])
+    per = NEWS_PER_PAGE
+    pgs = [news[i:i + per] for i in range(0, len(news), per)] or [[]]
+    items = news_item_html(pgs[0])
     tabs = "".join(f'<a class="btn lt" style="background:{"#0057a6;color:#fff" if x["slug"]==c["slug"] else "#eef5fc;color:#0057a6"};margin:0 8px 10px 0" href="/news/{x["slug"]}/">{esc(x["name"])}</a>' for x in CLUSTERS)
     if not items:
         items = '<p>栏目内容正在整理，欢迎先浏览<a href="/news/">全部资讯</a>。</p>'
@@ -852,7 +925,7 @@ def cluster_page(c):
     }
     cl_extra = extra_cluster.get(c["slug"], "")
     body = banner(c["name"], c["desc"], [("首页", "/"), ("新闻资讯", "/news/"), (c["name"], "")], "ws-2")
-    body += f'<section class="sec" style="padding-bottom:10px"><div class="wrap"><div style="margin-bottom:20px">{tabs}</div>{items}</div></section>'
+    body += f'<section class="sec" style="padding-bottom:10px"><div class="wrap"><div style="margin-bottom:20px">{tabs}</div>{items}{pager_html(len(pgs), 0, f"/news/{c['slug']}/")}</div></section>'
     extra_cluster2 = {
       "faq": "<p>从现场反馈看，客户问得最多的并不是复杂理论，而是几个直接影响采购与使用的问题：设备容量到底按什么口径算、船端电压频率不匹配怎么办、并网切换是否必须做、沿海环境要不要额外防腐、验收需要准备哪些资料。把这些问题一次说清楚，比反复比较参数表更有用。栏目里的每篇问答都尽量给出直接结论，再补充适用条件和例外情况，便于不同角色按需查阅。<p>需要提醒的是，问答内容用于一般性技术参考，涉及高压系统、船级社要求或并网操作时，仍应由具备相应资质的单位出具设计方案并按规程执行。若遇到栏目尚未覆盖的问题，可以通过联系页面留言，我们会把典型问题整理成新的答复。</p></p>",
       "gs": "<p>工厂在排产时会按项目制式、容量和配置拆分任务：柜体加工与喷涂、铜排与元件装配、二次接线、通电老化与出厂试验。每台设备在出厂前都要完成绝缘、耐压、空载、负载、保护与联锁检查，并保存记录。交付不是把设备运到现场就结束，调试与培训同样影响后续使用，所以我们通常会在发货前与客户确认现场条件、到货计划和调试窗口。<p>设备到场后，服务工程师会按调试计划逐项核对安装状态、接线正确性与保护定值，并对操作人员进行现场培训。培训内容包括送电前检查、插拔顺序、告警识别与紧急停机处置，培训记录随项目资料一并归档。<p>对于需要配合改造的现场，我们也会提前核对开关柜位置、母排接口与二次信号点表，尽量把问题留在图纸阶段解决。项目完成后，相关图纸与记录会按约定移交，方便业主后续维护与扩容。涉及系统联调与试运行的环节，双方现场负责人应共同确认条件后再启动。</p></p></p>",
@@ -862,15 +935,28 @@ def cluster_page(c):
     if cl_extra:
         body += f'<section class="sec" style="padding-top:0"><div class="wrap"><div class="prose" style="max-width:980px">{cl_extra}{extra_cluster2.get(c["slug"], "")}</div></div></section>'
     body += enrich.zh_cluster(c)
-    write(f"/news/{c['slug']}/", page("zh", f"/news/{c['slug']}/", f"{c['name']}_{c['kw']}-科嘉电气", f"{c['name']}栏目：{c['desc']} 科嘉电气岸电专题站持续更新。", body, f"{c['kw']},{c['name']}", [crumb_ld([("首页", "/"), ("新闻资讯", "/news/"), (c["name"], f"/news/{c['slug']}/")])], banner="ws-2"))
-    add_url(SITE + f"/news/{c['slug']}/", "0.6", "daily")
+    base = f"/news/{c['slug']}/"
+    desc_c = f"{c['name']}栏目：{c['desc']} 科嘉电气岸电专题站持续更新。"
+    total = len(pgs)
+    for i, chunk in enumerate(pgs):
+        if i == 0:
+            url_c, b = base, body
+            title_c = f"{c['name']}_{c['kw']}-科嘉电气"
+        else:
+            url_c = f"{base}page/{i+1}/"
+            title_c = f"{c['name']}_第{i+1}页-科嘉电气"
+            b = banner(c["name"], c["desc"], [("首页", "/"), ("新闻资讯", "/news/"), (c["name"], base), (f"第{i+1}页", "")], "ws-2")
+            b += f'<section class="sec" style="padding-bottom:10px"><div class="wrap"><div style="margin-bottom:20px">{tabs}</div>{news_item_html(chunk)}{pager_html(total, i, base)}</div></section>'
+            b += cta_band("zh")
+        write(url_c, page("zh", url_c, title_c, desc_c, b, f"{c['kw']},{c['name']}", [crumb_ld([("首页", "/"), ("新闻资讯", "/news/"), (c["name"], base)]), itemlist_ld(chunk)], banner="ws-2"))
+        add_url(SITE + url_c, "0.6" if i == 0 else "0.4", "daily" if i == 0 else "weekly")
 
 def article_page(a):
     paras = "".join(f"<p>{esc(p)}</p>" for p in a["body"])
     tldr_html = ""
     if a.get("tldr"):
         li = "".join(f"<li>{esc(x)}</li>" for x in a["tldr"])
-        tldr_html = f'<div style="background:#f2f8ff;border-left:4px solid #0057a6;padding:14px 20px;margin:18px 0;border-radius:4px"><b style="color:#0d3a70">先看结论</b><ul style="margin:8px 0 0;padding-left:20px">{li}</ul></div>'
+        tldr_html = f'<div class="tldr" style="background:#f2f8ff;border-left:4px solid #0057a6;padding:14px 20px;margin:18px 0;border-radius:4px"><b style="color:#0d3a70">先看结论</b><ul style="margin:8px 0 0;padding-left:20px">{li}</ul></div>'
     sec_html = ""
     for sec in a.get("sections", []):
         sec_html += f'<h2>{esc(sec["h2"])}</h2>'
@@ -893,6 +979,14 @@ def article_page(a):
         }.get(cl, [("/products/", "岸电产品中心"), ("/solutions/", "解决方案"), ("/contact/", "联系我们")])
         links = "　".join(f'<a href="{u}">{esc(t)}</a>' for u, t in rel)
         author_html += f'<div style="margin-top:10px;font-size:14px"><b>相关阅读：</b>{links}</div>'
+    prev_a, next_a = art_nav(a)
+    nav_links = []
+    if prev_a:
+        nav_links.append(f'<a href="/news/{prev_a["slug"]}.html">← 较新一篇：{esc(prev_a["title"])}</a>')
+    if next_a:
+        nav_links.append(f'<a href="/news/{next_a["slug"]}.html" style="display:block;margin-top:8px">较早一篇：{esc(next_a["title"])} →</a>')
+    if nav_links:
+        author_html += '<div style="border-top:1px dashed #e3e9f1;margin-top:14px;padding-top:12px;font-size:14px">' + "".join(nav_links) + '</div>'
     body = banner(a["title"], a["desc"], [("首页", "/"), ("新闻资讯", "/news/"), (a.get("cluster_name", "技术文章"), f"/news/{a.get('cluster','js')}/"), ("正文", "")], a.get("img", "ws-3"))
     body += f'<section class="sec"><div class="wrap"><article class="prose" style="max-width:860px;margin:0 auto"><div class="meta">发布时间：{esc(a["date"])} · 栏目：{esc(a.get("cluster_name",""))} · 标签：{esc(a.get("kw",""))}</div>'
     body += tldr_html + paras + sec_html
@@ -907,11 +1001,12 @@ def article_page(a):
            "author": {"@type": "Organization", "name": C["name"] + "岸电技术团队", "url": SITE + "/about/"},
            "publisher": {"@type": "Organization", "name": C["name"], "logo": {"@type": "ImageObject", "url": SITE + "/img/logo.png"}},
            "mainEntityOfPage": {"@type": "WebPage", "@id": SITE + f"/news/{a['slug']}.html"},
+           "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".banner h1", ".tldr"]},
            "isPartOf": {"@type": "WebSite", "name": C["name"] + "岸电专题站", "url": SITE + "/"}},
           crumb_ld([("首页", "/"), ("新闻资讯", "/news/"), (a.get("cluster_name", "技术文章"), f"/news/{a.get('cluster','js')}/"), (a["title"], f"/news/{a['slug']}.html")])]
     if faqs:
         ld.append(faq_ld(faqs))
-    write(f"/news/{a['slug']}.html", page("zh", f"/news/{a['slug']}.html", a["title"] + "-科嘉电气", a["desc"], body, a.get("kw", ""), ld, banner=a.get("img", "ws-3")))
+    write(f"/news/{a['slug']}.html", page("zh", f"/news/{a['slug']}.html", a["title"] + "-科嘉电气", a["desc"], body, a.get("kw", ""), ld, banner=a.get("img", "ws-3"), og_type="article", published=a["date"], og_section=a.get("cluster_name", "技术文章")))
     add_url(SITE + f"/news/{a['slug']}.html", "0.5", "monthly", a["date"])
 
 # ------------------------------------------------------------------ 关于/联系/下载/站点地图/404
@@ -1026,8 +1121,8 @@ def sitemap_pages():
         body = banner("网站地图", f"全站页面索引（第 {i+1} / {len(pages)} 页）", [("首页", "/"), ("网站地图", "")], "hero-2")
         body += f'<section class="sec"><div class="wrap"><ul style="list-style:none;padding:0;margin:0">{lis}</ul>{pg}</div></section>'
         write(url, page("zh", url, f"网站地图 第{i+1}页-科嘉电气岸电专题站", "科嘉电气船用岸电变频电源专题站全站页面索引。", body, "网站地图", [], banner="hero-2"))
-    # XML sitemap index + shards of 200
-    shard_size = 200
+    # XML sitemap index + shards of 5000
+    shard_size = 5000
     shards = [URLS[i:i + shard_size] for i in range(0, len(URLS), shard_size)]
     lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for i in range(len(shards)):
