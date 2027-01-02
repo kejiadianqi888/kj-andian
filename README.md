@@ -30,3 +30,15 @@ python3 scripts/make_brochure.py  # 需 reportlab
 ## 域名与邮箱
 - 自定义域：`andian.kjpwr.com`（`dist/CNAME`）；西部数码解析 `andian` CNAME → `kejiadianqi888.github.io`
 - 询盘表单：FormSubmit → `15820090586@163.com`（首次需点激活邮件）
+
+## 相关站点 / Related sites
+
+- 主站 Product & technical site: https://demo.sdkjdq.com/
+- 公司双语站 Bilingual site: https://a.kjpwr.com/
+- DC/DC 直流变换专题: https://dcdc.kjpwr.com/
+- 船用岸电变频电源: https://andian.kjpwr.com/
+- 50/60Hz 变频变压专题: https://freq.kjpwr.com/
+- 企业官网 Corporate site: https://www.kjpwr.com/
+- 选型与对比: https://why.kjpwr.com/
+- 功率电源产品: https://power.sdkjdq.com/
+- 技术文章站: https://new.sdkjdq.com/ · https://w2.sdkjdq.com/ · https://w3.sdkjdq.com/ · https://w4.sdkjdq.com/
