@@ -1,0 +1,44 @@
+name: bootstrap-sources
+
+# 一次性引导：把 10000 篇拓展文章生成器与 build.py 分页/SEO 改造导入仓库。
+# 仅在 .github/workflows/bootstrap.yml 首次推送时执行；导入完成后本工作流不再触发。
+on:
+  push:
+    paths:
+      - ".github/workflows/bootstrap.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download and unpack generator bundle
+        run: |
+          set -e
+          curl -fsSL "https://aka.doubaocdn.com/s/D2SQt7H706" -o /tmp/bundle.tar.gz
+          mkdir -p /tmp/bundle && tar -xzf /tmp/bundle.tar.gz -C /tmp/bundle
+          cp /tmp/bundle/bulk_expand.py scripts/bulk_expand.py
+          cp /tmp/bundle/expand_keywords.py scripts/expand_keywords.py
+          cp /tmp/bundle/expand_common.py content/expand_common.py
+          cp /tmp/bundle/expand_dims.py content/expand_dims.py
+          cp /tmp/bundle/expand_topics.py content/expand_topics.py
+          cp /tmp/bundle/keywords_expand.csv content/keywords_expand.csv
+          cp /tmp/bundle/build.py scripts/build.py
+      - name: Commit sources
+        run: |
+          set -e
+          git config user.name "kejiadianqi888"
+          git config user.email "ops@sdkjdq.com"
+          git add scripts content .github
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "chore(bootstrap): 导入10000篇拓展文章生成器与分页/SEO改造"
+            git push origin HEAD:main
+          fi
