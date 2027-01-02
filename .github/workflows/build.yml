@@ -30,6 +30,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Generate expanded article shards
+        run: |
+          if [ -f scripts/bulk_expand.py ]; then python3 scripts/bulk_expand.py; else echo "generator not present, skip"; fi
       - name: Build static site
         run: python3 scripts/build.py
       - name: Include Bing verification file
@@ -59,5 +62,6 @@ jobs:
         uses: actions/deploy-pages@v4
       - name: Push IndexNow (after deploy)
         run: |
+          if [ -f scripts/bulk_expand.py ]; then python3 scripts/bulk_expand.py; fi
           python3 scripts/build.py
           python3 scripts/push_indexnow.py || true
